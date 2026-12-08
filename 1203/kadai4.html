@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>怪異駐車場</title>
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/projapayuri/aframe-vr-kit@v0.4.0/vr-kit.js"></script>
+</head>
+
+<body>
+    <a-scene fog="type:exponential; color:#080B18; density:0.06;" cursor="rayOrigin: mouse"
+        raycaster="objects: .clickable;">
+        <!-- 夜空 -->
+        <a-sky color="#080B18"></a-sky>
+        <!-- マップ -->
+        <a-entity id="map" gltf-model="tyuusya.glb" position="0 0 0" scale="10 10 10" walkable>
+        </a-entity>
+        <!-- アバター -->
+        <a-entity id="avatar" gltf-model="robot.glb" position="2 0 -3" scale="0.3 0.3 0.3" avatar="
+                view:third;
+                avatarDirection:180;
+                walk:Robot_Walking;
+                idle:Robot_Wave;
+                cameraFollow:false;
+                moveSpeed:1;
+                stepHeight:0.5;
+            ">
+        </a-entity>
+    
+        <a-light type="ambient" color="#9CAED0" intensity="0.15">
+        </a-light>
+
+        <a-light type="directional" color="#AABFFF" intensity="0.2" position="-3 8 -5">
+        </a-light>
+
+        <a-light id="streetLight1" type="point" color="#FFF1C1" intensity="2" distance="8" decay="2" position="0 3 -3">
+        </a-light>
+
+
+        <a-light id="lamp1" type="point" color="#FFF1C1" intensity="3" distance="10" decay="2" position="0.98 4 7.62">
+        </a-light>
+
+        <a-light id="lamp2" type="point" color="#FFF1C1" intensity="3" distance="10" decay="2" position="0.86 4 17.00">
+        </a-light>
+
+        <a-light id="lamp3" type="point" color="#FFF1C1" intensity="3" distance="10" decay="2"
+            position="-11.23 4 18.21">
+        </a-light>
+
+        <a-light id="lamp4" type="point" color="#FFF1C1" intensity="3" distance="10" decay="2" position="-11.15 4 7.67">
+        </a-light>
+
+        <a-light id="lamp5" type="point" color="#FFF1C1" intensity="3" distance="10" decay="2" position="1.45 4 -14.86">
+        </a-light>
+
+        <a-light id="lamp6" type="point" color="#FFF1C1" intensity="3" distance="10" decay="2"
+            position="-19.00 4 -14.98">
+        </a-light>
+        <!-- 怪異：黒い人影 -->
+        <a-entity id="shadowGhost" position="-16.53 0.30 -2.88" visible="false">
+            <a-sphere position="0 2.3 0" radius="0.25" color="#000000">
+            </a-sphere>
+
+            <a-box position="0 1.55 0" width="0.5" height="1" depth="0.3" color="#000000">
+            </a-box>
+
+            <a-box position="-0.35 1.45 0" width="0.15" height="1.1" depth="0.15" color="#000000">
+            </a-box>
+
+            <a-box position="0.35 1.45 0" width="0.15" height="1.1" depth="0.15" color="#000000">
+            </a-box>
+
+            <a-box position="-0.14 0.55 0" width="0.18" height="1.1" depth="0.18" color="#000000">
+            </a-box>
+
+            <a-box position="0.14 0.55 0" width="0.18" height="1.1" depth="0.18" color="#000000">
+            </a-box>
+
+            <a-sphere position="-0.09 2.34 0.23" radius="0.045" material="shader: flat; color: #FF0000">
+            </a-sphere>
+
+            <a-sphere position="0.09 2.34 0.23" radius="0.045" material="shader: flat; color: #FF0000">
+            </a-sphere>
+
+        </a-entity>
+        <!-- 怪奇現象 No.5：ヘッドライト -->
+        <a-entity id="carHeadlights" visible="false">
+            <a-box position="-15.05 0.52 0.42" width="0.08" height="0.20" depth="0.28"
+                material="shader: flat; color: #FFFFDD">
+            </a-box>
+
+            <a-box position="-15.05 0.52 -1.32" width="0.08" height="0.20" depth="0.28"
+                material="shader: flat; color: #FFFFDD">
+            </a-box>
+   
+            <a-light type="spot" position="-15.15 0.65 0.42" rotation="0 90 0" color="#FFFFDD" intensity="5" angle="35"
+                penumbra="0.4" distance="12">
+            </a-light>
+
+            <a-light type="spot" position="-15.15 0.65 -1.32" rotation="0 90 0" color="#FFFFDD" intensity="5" angle="35"
+                penumbra="0.4" distance="12">
+            </a-light>
+
+        </a-entity>
+        <!-- 怪奇現象 No.6：窓のクリック判定 -->
+
+        <a-box id="truckWindow1" class="clickable" position="-9.75 2.5 -12.60" width="1.2" height="1.2" depth="0.1"
+            color="red" opacity="0">
+        </a-box>
+
+        <a-box id="truckWindow2" class="clickable" position="-9.75 2.5 -14.96" width="1.2" height="1.2" depth="0.1"
+            color="red" opacity="0">
+        </a-box>
+        <!-- 脱出口 -->
+        <a-entity id="exitGate" position="17.31 0 -18.17">
+            <a-box class="exitFrame" position="-1.5 1.5 0" width="0.15" height="3" depth="0.15"
+                material="shader: flat; color: #FF2222">
+            </a-box>
+
+            <a-box class="exitFrame" position="1.5 1.5 0" width="0.15" height="3" depth="0.15"
+                material="shader: flat; color: #FF2222">
+            </a-box>
+
+            <a-box class="exitFrame" position="0 3 0" width="3.15" height="0.15" depth="0.15"
+                material="shader: flat; color: #FF2222">
+            </a-box>
+
+            <a-text id="exitText" value="LOCKED" position="0 3.5 0" align="center" color="#FF2222" width="6"
+                side="double">
+            </a-text>
+
+        </a-entity>
+    </a-scene>
+    <!-- 怪奇現象のカウント表示 -->
+    <div id="eventHUD" style="
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    color: white;
+    background: rgba(0,0,0,0.7);
+    padding: 15px 20px;
+    font-size: 20px;
+    border-radius: 5px;
+    z-index: 999;
+    pointer-events: none;
+">
+        怪奇現象の体験数<br>
+        <span id="eventCount">0 / 6</span>
+    </div>
+
+    <!-- ゲームオーバー画面 -->
+    <div id="gameOverScreen" style="
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: black;
+    color: white;
+    z-index: 9999;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+">
+
+        <h1 style="color: red; font-size: 60px;">
+            GAME OVER
+        </h1>
+
+        <p style="font-size: 24px;">
+            あなたは怪異に捕まった。
+        </p>
+
+        <button onclick="location.reload()" style="
+        padding: 12px 35px;
+        font-size: 22px;
+        cursor: pointer;
+    ">
+            リトライ
+        </button>
+
+    </div>
+    <!-- ゲームクリア画面 -->
+    <div id="gameClearScreen" style="
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: black;
+    color: white;
+    z-index: 9999;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+">
+
+        <h1 style="color: #00FF66; font-size: 60px;">
+            GAME CLEAR
+        </h1>
+
+        <p style="font-size: 24px;">
+            あなたは怪異から逃げ切った。
+        </p>
+
+        <p>怪奇現象の体験数：6 / 6</p>
+
+        <button onclick="location.reload()" style="
+        padding: 12px 35px;
+        font-size: 22px;
+        cursor: pointer;
+    ">
+            もう一度遊ぶ
+        </button>
+
+    </div>
+    <script>
+        // Rキーで開始位置に戻る
+        document.addEventListener("keydown", function (event) {
+            if (event.code === "KeyR") {
+                const avatar = document.querySelector("#avatar");
+                resetAvatar(avatar);
+            }
+        });
+
+        // 怪奇現象①：街灯の点滅と消灯
+        let lampEvent = false;
+
+        const blackoutSound = new Audio("停電.mp3");
+        blackoutSound.volume = 0.5;
+
+        setInterval(() => {
+            const avatar = document.querySelector("#avatar");
+            const lamp = document.querySelector("#lamp1");
+
+            const pos = avatar.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+            const distance = Math.hypot(
+                pos.x - 0.98,
+                pos.z - 7.62
+            );
+            if (distance < 2 && !lampEvent) {
+
+                lampEvent = true;
+
+                blackoutSound.currentTime = 0;
+                blackoutSound.play().catch(console.error);
+
+                setTimeout(() => {
+                    blackoutSound.pause();
+                    blackoutSound.currentTime = 0;
+                }, 3000);
+
+                let count = 0;
+
+                const flicker = setInterval(() => {
+
+                    lamp.setAttribute(
+                        "light",
+                        "intensity",
+                        count % 2 === 0 ? 0 : 3
+                    );
+
+                    count++;
+
+                    if (count >= 6) {
+                        clearInterval(flicker);
+                        lamp.setAttribute("light", "intensity", 0);
+
+                    }
+
+                }, 300);
+            }
+        }, 100);
+        // 怪奇現象 No.2：クラクション
+        let hornEvent = false;
+
+        const hornSound = new Audio("クラクション.mp3");
+        hornSound.volume = 0.7;
+
+        setInterval(() => {
+            const avatar = document.querySelector("#avatar");
+
+            const pos = avatar.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const distance = Math.hypot(
+                pos.x - (-8.98),
+                pos.z - (-12.07)
+            );
+
+            if (distance < 2 && !hornEvent) {
+                hornEvent = true;
+
+                hornSound.currentTime = 0;
+                hornSound.play().catch(console.error);
+            }
+        }, 100);
+        // 怪奇現象 No.3：暗闇から聞こえる悲鳴
+        let screamEvent = false;
+
+        const screamSound = new Audio("少女悲鳴.mp3");
+        screamSound.volume = 0.6;
+
+        setInterval(() => {
+            const avatar = document.querySelector("#avatar");
+
+            const pos = avatar.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const distance = Math.hypot(
+                pos.x - 12.91,
+                pos.z - (-7.68)
+            );
+
+            if (distance < 3 && !screamEvent) {
+                screamEvent = true;
+
+                // 悲鳴を再生
+                screamSound.currentTime = 0;
+                screamSound.play().catch(console.error);
+            }
+        }, 100);
+
+        setInterval(() => {
+            const avatar = document.querySelector("#avatar");
+            const ghost = document.querySelector("#shadowGhost");
+
+            const playerPos = avatar.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const ghostPos = ghost.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const angle = Math.atan2(
+                playerPos.x - ghostPos.x,
+                playerPos.z - ghostPos.z
+            );
+
+            ghost.setAttribute("rotation", {
+                x: 0,
+                y: THREE.MathUtils.radToDeg(angle),
+                z: 0
+            });
+
+        }, 50);
+        // 怪奇現象 No.4：暗闇からの視線
+        let ghostAppeared = false;
+        let ghostEvent = false;
+
+        setInterval(() => {
+            const avatar = document.querySelector("#avatar");
+            const ghost = document.querySelector("#shadowGhost");
+
+            const pos = avatar.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const distance = Math.hypot(
+                pos.x - (-16.53),
+                pos.z - (-2.88)
+            );
+
+            if (distance < 15 && !ghostAppeared && !ghostEvent) {
+
+                ghostAppeared = true;
+
+                ghost.setAttribute("visible", true);
+                ghost.object3D.visible = true;
+
+                console.log("怪異が出現しました");
+            }
+
+            if (distance < 2 && ghostAppeared && !ghostEvent) {
+
+                ghostEvent = true;
+
+                ghost.setAttribute("visible", false);
+                ghost.object3D.visible = false;
+
+                console.log("怪異が消失しました");
+            }
+
+        }, 100);
+        // 怪奇現象 No.5：ヘッドライトの突然点灯
+        let headlightEvent = false;
+
+        setInterval(() => {
+            const avatar = document.querySelector("#avatar");
+            const headlights = document.querySelector("#carHeadlights");
+            const lights = headlights.querySelectorAll("a-light");
+
+            const pos = avatar.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const distance = Math.hypot(
+                pos.x - (-15.81),
+                pos.z - (-0.43)
+            );
+
+            if (distance < 3 && !headlightEvent) {
+                headlightEvent = true;
+
+                headlights.setAttribute("visible", true);
+
+                lights.forEach(light => {
+                    light.setAttribute("light", "intensity", 5);
+                });
+
+                setTimeout(() => {
+                    headlights.setAttribute("visible", false);
+
+                    lights.forEach(light => {
+                        light.setAttribute("light", "intensity", 0);
+                    });
+                }, 3000);
+            }
+
+        }, 100);
+        // 怪奇現象 No.6：窓を叩く音
+        let windowEvent = false;
+
+        const windowSound = new Audio("窓.mp3");
+        windowSound.volume = 0.7;
+
+        document.querySelectorAll("#truckWindow1, #truckWindow2")
+            .forEach(windowBox => {
+
+                windowBox.addEventListener("click", () => {
+
+                    const avatar = document.querySelector("#avatar");
+
+                    const pos = avatar.object3D.getWorldPosition(
+                        new THREE.Vector3()
+                    );
+
+                    const windowPos = windowBox.object3D.getWorldPosition(
+                        new THREE.Vector3()
+                    );
+
+                    const distance = Math.hypot(
+                        pos.x - windowPos.x,
+                        pos.z - windowPos.z
+                    );
+
+                    if (distance < 3 && !windowEvent) {
+
+                        windowEvent = true;
+
+                        windowSound.currentTime = 0;
+                        windowSound.play().catch(console.error);
+
+                        console.log("窓を叩く怪奇現象が発生");
+                    }
+                });
+            });
+        let eventCount = 0;
+
+        // 怪奇現象のカウントを更新
+        setInterval(() => {
+            if (gameOver) return;
+            eventCount = [
+                lampEvent,
+                hornEvent,
+                screamEvent,
+                ghostEvent,
+                headlightEvent,
+                windowEvent
+            ].filter(Boolean).length;
+
+            document.querySelector("#eventCount").textContent =
+                `${eventCount} / 6`;
+
+        }, 100);
+
+        let chaseStarted = false;
+
+        setInterval(() => {
+
+            if (eventCount >= 6 && !chaseStarted) {
+
+                chaseStarted = true;
+
+                const avatar = document.querySelector("#avatar");
+                const ghost = document.querySelector("#shadowGhost");
+
+                const pos = avatar.object3D.getWorldPosition(
+                    new THREE.Vector3()
+                );
+
+                ghost.setAttribute("position", {
+                    x: pos.x + 5,
+                    y: 0,
+                    z: pos.z
+                });
+
+                ghost.setAttribute("visible", true);
+                ghost.object3D.visible = true;
+
+                console.log("怪異が追跡を開始する");
+
+            }
+
+        }, 100);
+
+        setInterval(() => {
+
+            if (!chaseStarted || gameOver) return;
+
+            const avatar = document.querySelector("#avatar");
+            const ghost = document.querySelector("#shadowGhost");
+
+            const playerPos = avatar.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const ghostPos = ghost.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const dx = playerPos.x - ghostPos.x;
+            const dz = playerPos.z - ghostPos.z;
+
+            const distance = Math.hypot(dx, dz);
+
+            const speed = 0.035;
+
+            if (distance > 0.8) {
+
+                ghost.setAttribute("position", {
+                    x: ghostPos.x + (dx / distance) * speed,
+                    y: 0,
+                    z: ghostPos.z + (dz / distance) * speed
+                });
+
+            }
+
+        }, 50);
+        // ゲームオーバー判定
+        let gameOver = false;
+
+        setInterval(() => {
+
+            if (!chaseStarted || gameOver) return;
+
+            const avatar = document.querySelector("#avatar");
+            const ghost = document.querySelector("#shadowGhost");
+
+            const playerPos = avatar.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const ghostPos = ghost.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const distance = Math.hypot(
+                playerPos.x - ghostPos.x,
+                playerPos.z - ghostPos.z
+            );
+
+            if (distance < 1) {
+
+                gameOver = true;
+                avatar.setAttribute("avatar", "moveSpeed", 0);
+
+                document.querySelector("#gameOverScreen").style.display =
+                    "flex";
+                console.log("怪異に捕まった！");
+                document.querySelector("#eventHUD").innerHTML =
+                    "怪異に捕まった！";
+            }
+        }, 50);
+       
+        let exitUnlocked = false;
+
+        setInterval(() => {
+
+            if (gameOver) return;
+
+            if (eventCount >= 6 && !exitUnlocked) {
+
+                exitUnlocked = true;
+                document.querySelectorAll(".exitFrame")
+                    .forEach(frame => {
+                        frame.setAttribute(
+                            "material", "color", "#00FF66"
+                        );
+                    });
+
+                const exitText = document.querySelector("#exitText");
+
+                exitText.setAttribute("value", "EXIT");
+                exitText.setAttribute("color", "#00FF66");
+
+                console.log("出口が解放された！");
+
+            }
+
+        }, 100);
+
+        let gameClear = false;
+
+        setInterval(() => {
+
+            if (!exitUnlocked || gameOver || gameClear) return;
+
+            const avatar = document.querySelector("#avatar");
+            const exitGate = document.querySelector("#exitGate");
+
+            const pos = avatar.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const exitPos = exitGate.object3D.getWorldPosition(
+                new THREE.Vector3()
+            );
+
+            const distance = Math.hypot(
+                pos.x - exitPos.x,
+                pos.z - exitPos.z
+            );
+
+            if (distance < 1.2) {
+                gameClear = true;
+                chaseStarted = false;
+                avatar.setAttribute("avatar", "moveSpeed", 0);
+                document.querySelector("#gameClearScreen")
+                    .style.display = "flex";
+                console.log("脱出成功！");
+            }
+        }, 50);
+    </script>
+    <footer style="
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    z-index: 999;
+">
+        <a href="./README.md" target="_blank" style="color: white; font-size: 14px;">
+            使用素材
+        </a>
+    </footer>
+</body>
+
+</html>
